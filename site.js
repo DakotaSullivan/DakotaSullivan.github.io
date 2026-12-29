@@ -25,7 +25,7 @@ links.querySelectorAll('a').forEach(function (a) {
 });
 }
 
-// Poster lightbox: image poster links open over the page (blurred, greyed background)
+// Image lightbox: poster and award buttons open over the page (blurred, greyed background)
 (function () {
   var imageLink = /\.(png|jpe?g|webp|gif)$/i;
   var links = Array.prototype.filter.call(document.querySelectorAll('a.pub-tag'), function (a) {
@@ -37,12 +37,11 @@ links.querySelectorAll('a').forEach(function (a) {
   overlay.className = 'lightbox';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'Poster');
   overlay.hidden = true;
   overlay.innerHTML =
-    '<button class="lightbox-close" type="button" aria-label="Close poster">&times;</button>' +
+    '<button class="lightbox-close" type="button" aria-label="Close">&times;</button>' +
     '<figure class="lightbox-figure">' +
-      '<p class="lightbox-loading">Loading poster…</p>' +
+      '<p class="lightbox-loading"></p>' +
       '<img class="lightbox-img" alt="">' +
       '<figcaption><a class="lightbox-full" href="#" target="_blank" rel="noopener">Open full size</a></figcaption>' +
     '</figure>';
@@ -57,11 +56,14 @@ links.querySelectorAll('a').forEach(function (a) {
   function open(link) {
     lastLink = link;
     var title = link.closest('li') && link.closest('li').querySelector('.pub-title');
-    img.alt = 'Poster: ' + (title ? title.textContent.trim() : 'poster');
+    var kind = link.textContent.trim(); // the button's own label, e.g. "Poster" or "Award"
+    overlay.setAttribute('aria-label', kind);
+    img.alt = kind + (title ? ': ' + title.textContent.trim() : '');
     img.classList.remove('is-loaded');
+    loading.textContent = 'Loading ' + kind.toLowerCase() + '…';
     loading.hidden = false;
     img.onload = function () { loading.hidden = true; img.classList.add('is-loaded'); };
-    img.onerror = function () { loading.textContent = 'The poster couldn’t load.'; };
+    img.onerror = function () { loading.textContent = 'The ' + kind.toLowerCase() + ' couldn’t load.'; };
     img.src = link.href;
     full.href = link.href;
     overlay.hidden = false;
@@ -73,7 +75,7 @@ links.querySelectorAll('a').forEach(function (a) {
   function close() {
     overlay.classList.remove('is-visible');
     document.documentElement.classList.remove('lightbox-open');
-    setTimeout(function () { overlay.hidden = true; img.removeAttribute('src'); loading.textContent = 'Loading poster…'; }, 200);
+    setTimeout(function () { overlay.hidden = true; img.removeAttribute('src'); }, 200);
     if (lastLink) lastLink.focus();
   }
 
